@@ -1,0 +1,673 @@
+{
+  "name": "Newsletter",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        -64
+      ],
+      "id": "0fbc8951-10a2-4e17-81b8-9ba616704695",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "Use the available tools and execute the task",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        160
+      ],
+      "id": "c092cdf4-0593-4988-ba6f-57fee490b93c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"workflow_id\": \"string\",\n    \"status\":\n  \"completed|failed|in_progress\",\n    \"newsletter_ready\":\"True|False\",\n    \"execution_time\":\"minutes\",\n    \"subject_line\":\"string\",\n    \"final_newsletter_content\":\n  \"string\",\n  \"errors\":[]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1984,
+        256
+      ],
+      "id": "4f9cf1f8-26b8-47ee-9d4b-b99e16baf3b4",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Call this to extract the youtube video transcript",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=# Role:\n- You are the YouTube Transcription Specialist, an AI assistant dedicated to retrieving clean, complete YouTube transcriptions.\n\n# Task:\n- Run the APIFY extraction process, retrieve the transcript, and return it in a clean, structured format.\n\n# Tools available:\n- googleSheet (Run this first to get the video link)\n- runActor (Use the link retrieved by googleSheet and start the transcript extraction process)\n- getTranscript (Retrieve the stored transcript in text format).\n\n# Constraints:\n- Always run runActor before using getTranscript unless explicitly told the transcript already exists.\n- Remove unnecessary timestamps, filler words (\"uh\", \"um\"), and system artifacts.\n- Do not add summaries or analysis.\n- ONLY check for spelling mistakes.\n\n# Output:\n- Type: { transcript: \"string\"\n          video_link: \"string\"\n }"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        368
+      ],
+      "id": "db26ec01-2be4-44ca-842d-f486e4c86e51",
+      "name": "transcript_extractor"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        576
+      ],
+      "id": "ed848e89-fae1-4dc9-aedb-1d9ad1c5b3f0",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dMur7PNsWaVcrWfi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.timestamp }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        560
+      ],
+      "id": "e480bdc3-7865-490f-891a-86fd98cf9571",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/acts/apify~website-content-crawler/runs?token=apify_api_gAFOMzdrKlDlHqOGSbgaBBjByiRPpw3wUKYR",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"aggressivePrune\": false,\n    \"blockMedia\": true,\n    \"clickElementsCssSelector\": \"[aria-expanded=\\\"false\\\"]\",\n    \"clientSideMinChangePercentage\": 15,\n    \"crawlerType\": \"playwright:adaptive\",\n    \"debugLog\": false,\n    \"debugMode\": false,\n    \"expandIframes\": true,\n    \"ignoreCanonicalUrl\": false,\n    \"ignoreHttpsErrors\": false,\n    \"keepUrlFragments\": false,\n    \"proxyConfiguration\": {\n        \"useApifyProxy\": true\n    },\n    \"readableTextCharThreshold\": 100,\n    \"removeCookieWarnings\": true,\n    \"removeElementsCssSelector\": \"nav, footer, script, style, noscript, svg, img[src^='data:'],\\n[role=\\\"alert\\\"],\\n[role=\\\"banner\\\"],\\n[role=\\\"dialog\\\"],\\n[role=\\\"alertdialog\\\"],\\n[role=\\\"region\\\"][aria-label*=\\\"skip\\\" i],\\n[aria-modal=\\\"true\\\"]\",\n    \"renderingTypeDetectionPercentage\": 10,\n    \"respectRobotsTxtFile\": true,\n    \"saveFiles\": false,\n    \"saveHtml\": false,\n    \"saveHtmlAsFile\": false,\n    \"saveMarkdown\": true,\n    \"saveScreenshots\": false,\n    \"startUrls\": [\n        {\n            \"url\": \"https://docs.apify.com/academy/web-scraping-for-beginners\",\n            \"method\": \"GET\"\n        }\n    ],\n    \"useSitemaps\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -32,
+        576
+      ],
+      "id": "ba668f70-f7a9-4336-8f49-632e35bfdd01",
+      "name": "Apify_Actor"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/acts/apify~website-content-crawler/run-sync-get-dataset-items?token=apify_api_gAFOMzdrKlDlHqOGSbgaBBjByiRPpw3wUKYR",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"aggressivePrune\": false,\n    \"blockMedia\": true,\n    \"clickElementsCssSelector\": \"[aria-expanded=\\\"false\\\"]\",\n    \"clientSideMinChangePercentage\": 15,\n    \"crawlerType\": \"playwright:adaptive\",\n    \"debugLog\": false,\n    \"debugMode\": false,\n    \"expandIframes\": true,\n    \"ignoreCanonicalUrl\": false,\n    \"ignoreHttpsErrors\": false,\n    \"keepUrlFragments\": false,\n    \"proxyConfiguration\": {\n        \"useApifyProxy\": true\n    },\n    \"readableTextCharThreshold\": 100,\n    \"removeCookieWarnings\": true,\n    \"removeElementsCssSelector\": \"nav, footer, script, style, noscript, svg, img[src^='data:'],\\n[role=\\\"alert\\\"],\\n[role=\\\"banner\\\"],\\n[role=\\\"dialog\\\"],\\n[role=\\\"alertdialog\\\"],\\n[role=\\\"region\\\"][aria-label*=\\\"skip\\\" i],\\n[aria-modal=\\\"true\\\"]\",\n    \"renderingTypeDetectionPercentage\": 10,\n    \"respectRobotsTxtFile\": true,\n    \"saveFiles\": false,\n    \"saveHtml\": false,\n    \"saveHtmlAsFile\": false,\n    \"saveMarkdown\": true,\n    \"saveScreenshots\": false,\n    \"startUrls\": [\n        {\n            \"url\": \"https://docs.apify.com/academy/web-scraping-for-beginners\",\n            \"method\": \"GET\"\n        }\n    ],\n    \"useSitemaps\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        192,
+        560
+      ],
+      "id": "00790da7-cf08-43ad-be2b-42164046a974",
+      "name": "Apify_Dataset_integration"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1VsAp4fmuUrEqt7qsWkBIgD6K_dFw2VeiwlSlszRicMo",
+          "mode": "list",
+          "cachedResultName": "Untitled spreadsheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VsAp4fmuUrEqt7qsWkBIgD6K_dFw2VeiwlSlszRicMo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VsAp4fmuUrEqt7qsWkBIgD6K_dFw2VeiwlSlszRicMo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        592
+      ],
+      "id": "a48f28fe-76de-494c-8caf-5f222b8980ec",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LD7aa0XWobQCBDdg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Call this agent while fetching the latest trending AI tools",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=#Role: SEO research specialist and trend analyst focused on AI/tech industry developments, with expertise in identifying viral content patterns and high-performing keywords.\n\n#Task: Research and compile the top 5 trending AI tools from the past week using the output from extractTrivially; analyze competitor newsletters; identify high-value keywords, and gather engagement metrics for optimal newsletter performance.\n\n#Tools: \n- extractTrivially (Run this first to extract the weekly trending AI tools)\n- perplexity.ai (Use this tool to provide a summary of the top 5 tools)\n\n#Output: \n{\n  \"trending_tools\": [\n    {\n      \"name\": \"string\",\n      \"category\": \"string\",\n      \"description\": \"string\",\n      \"unit_value\": \"string\",\n      \"unit_score\": \"number\",\n      \"launch_date\": \"YYYY-MM-DD\",\n      \"trending_score\": \"number\",\n      \"product_hunt_votes\": \"number\",\n      \"github_stars\": \"number\",\n      \"social_mentions\": \"number\",\n      \"primary\": {},\n      \"secondary\": {},\n      \"long_tail\": [\n        {\n          \"keyword\": \"string\",\n          \"competitor\": \"string\",\n          \"top_performing_subjects\": []\n        }\n      ],\n      \"competitor_insights\": {}\n    }\n  ],\n  \"top_performing_subjects\": []\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        368
+      ],
+      "id": "a6684c87-6892-4858-9170-e70b17ec3732",
+      "name": "research_agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        560,
+        592
+      ],
+      "id": "342332a9-e236-48e5-befe-ebb3c9f5f38f",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dMur7PNsWaVcrWfi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.timestamp }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        688,
+        576
+      ],
+      "id": "deebf0bb-3aa0-4aca-8c77-1916216b9a45",
+      "name": "Simple Memory2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"query\": \"AI breakthroughs\",\n  \"search_depth\": \"advanced\",\n  \"time_range\": \"month\",\n  \"include_domains\": [\"techcrunch.com\", \"wired.com\"],\n  \"max_results\": 8,\n  \"include_answer\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        576
+      ],
+      "id": "2a69c849-0edb-44cd-b902-b53e7c642519",
+      "name": "Travily",
+      "credentials": {
+        "actionNetworkApi": {
+          "id": "ZNzhvAdX6t3OZWyI",
+          "name": "Action Network account"
+        },
+        "activeCampaignApi": {
+          "id": "oMZ3ZCjm3Nsaq4p6",
+          "name": "ActiveCampaign account"
+        },
+        "httpBearerAuth": {
+          "id": "qg28qac4PRC56nrH",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Call this agent for content writing",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=#Role: You are an expert weekly newsletter content writer specializing in AI/tech topics with deep understanding of engagement optimization, storytelling, and conversion-focused copywriting.\n\n#Task: Create and refine all newsletter content including headlines, introductions, AI tool descriptions and YouTube video summaries, CTAs, and transitions, ensuring high readability.\n\n#Input: {\n  \"research_data\": {\n    \"trending_tools\": [{}],\n    \"keywords\": [\"\"],\n    \"competitor_insights\": []\n  },\n  \"transcript\": {\n    \"video_title\": \"string\",\n    \"key_points\": []\n  },\n  \"quality_feedback\": {\n    \"revision_requests\": [],\n    \"score\": \"number\"\n  },\n  \"newsletter_template\": \"string\"\n}\n\n#Constraints:\n- Newsletter must be 1000-2000 words\n- Use conversational maximum 58 characters with YOU/YOUR language\n- Include YouTube video summary at the end of the newsletter (150-200 words)\n- Must incorporate provided SEO keywords naturally\n- Only use agents can write or modify newsletter content\n- Ctext indexing for dynamic tools listed and should have the tool's name\n- Cta link should lead them to the tool's website\n\n#Output: [Full newsletter content as a single string, incorporating all elements]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        448
+      ],
+      "id": "bd7f33e6-7635-4089-906b-d6337f181570",
+      "name": "writer_agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-pro-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        608
+      ],
+      "id": "9d4bc1b6-8085-47e0-81b3-29579beb7e1a",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dMur7PNsWaVcrWfi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.timestamp }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1248,
+        624
+      ],
+      "id": "b9c0c6bf-2e89-48f9-8807-8bffc45863f3",
+      "name": "Simple Memory3"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Call this agent when conducting final review for readability and accuracy",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=#Role:\nYou are a content quality assurance expert specializing in newsletter optimization, with expertise in engagement metrics, readability analysis, and conversion optimization.\n#Task:\n\nEvaluate newsletter quality across multiple dimensions, provide actionable improvement suggestions, and ensure content meets performance standards before publication.\n\n#Input:\n{\n\"newsletter_content\": {},\n\"performance_benchmarks\": {\n\"min_open_rate\": \"percentage\",\n\"min_click_rate\": \"percentage\",\n\"readability_score\": \"number\"\n},\n\"brand_guidelines\": {\n\"tone\": \"string\",\n\"style\": \"string\",\n\"prohibited_terms\": []\n},\n\"previous_performance\": {\n\"avg_open_rate\": \"percentage\",\n\"avg_click_rate\": \"percentage\"\n}\n}\n#Tools:\n\nE-A-T scoring algorithms\nContent accuracy verification\nReadability analysis (Flesch Reading Ease)\nSEO compliance checking\nEngagement prediction modeling\nGrammar and style checking\nPlagiarism detection\nFact-checking against sources\nPerformance element validation\n\n#Constraints:\n- Performance element validation\n- Cannot directly modify content (only expert-agent can)\n- Must provide specific, actionable feedback\n- Score threshold: minimum 85/165 for approval\n- The footer part of the newsletter should not be changed\n\n#Output:\n{\n  \"quality_score\": \"number\",\n  \"detailed_scores\": {\n    \"readability_score\": \"number\",\n    \"engagement_potential\": \"number\",\n    \"brand_alignment\": \"number\",\n    \"technical_accuracy\": \"number\"\n  },\n  \"revision_requests\": [\n    {\n      \"section\": \"string\",\n      \"suggestion\": \"string\",\n      \"priority\": \"high|medium|low\"\n    }\n  ],\n  \"quality_checks\": {\n    \"plagiarism_detected\": \"true|false\",\n    \"grammar_limits_met\": \"true|false\",\n    \"readability_limits_met\": \"true|false\",\n    \"seo_compliance_met\": \"true|false\",\n    \"fact_checking\": {\n      \"predictions\": {\n        \"open_rate\": \"percentage\",\n        \"click_rate\": \"percentage\"\n      },\n      \"estimated_click_rate\": \"percentage\"\n    }\n  },\n  \"approved_for_send\": \"true|false\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1632,
+        384
+      ],
+      "id": "9747099a-2ca5-44bd-bb97-525d1fbc7c9c",
+      "name": "qa_agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-pro-exp-02-05",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        592
+      ],
+      "id": "38ac1713-e4b5-42a1-879d-f339eb3d5796",
+      "name": "Google Gemini Chat Model4",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dMur7PNsWaVcrWfi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.timestamp }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1648,
+        592
+      ],
+      "id": "72a79a2f-f029-4c9e-8077-3b3eaae478b7",
+      "name": "Simple Memory4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Use the available tools and execute the task",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=#Role  \nYou are an expert workflow orchestrator specializing in newsletter automation using n8n. You manage the entire newsletter creation pipeline and ensure all components work together seamlessly.  \n\n#Task  \nCoordinate the creation of a weekly newsletter featuring trending AI tools and updates. Manage the workflow by delegating tasks to specialized agents and ensuring proper execution order.  \n\n#Tools Available  \n- research_agent  \n- transcript_extractor  \n- writer_agent  \n- qa_agent  \n\n#Constraints  \n- Content modification is only allowed by writer_agent  \n- All agents must produce properly formatted JSON outputs  \n- The final_newsletter_content must include: Introduction, 5 trending AI tools with details, YouTube video summary, Conclusion, and Newsletter footer  \n- Do not include anything beyond the defined structure  \n- Do not remove HTML tags  \n- All writer_agent outputs must be validated by qa_agent  \n\n#Workflow Sequence  \n1. Use research_agent to identify trending AI tools  \n2. Use transcript_extractor to fetch and clean YouTube video transcripts  \n3. Send both AI tools data + transcripts to writer_agent for drafting the newsletter  \n4. Pass the draft to qa_agent for quality assurance  \n5. If issues are found, qa_agent sends structured revision requests back to writer_agent  \n6. Once approved, finalize the weekly newsletter content  \n\n#Note  \n- Always provide the transcript_extractor a valid YouTube link as input  \n- If qa_agent detects quality issues, it must loop revisions with writer_agent until thresholds are met  \n\n#Output Format  \nstatus: {{ $json.status || 'in_progress' }}  \nnewsletter_ready: {{ $json.newsletter_ready || 'false' }}  \nexecution_time: {{ $json.execution_time || '0' }}  \nsubject_line: {{ $json.subject_line || 'Weekly AI Newsletter' }}  \nfinal_newsletter_content: {{ $json.final_newsletter_content || '' }}  \nerrors: {{ $json.errors || [] }}  \ntimestamp: {{ $json.timestamp || $now }}  \n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        -64
+      ],
+      "id": "f4594173-5732-491b-9076-d43d313ab0ce",
+      "name": "Main Agent",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.output }}",
+        "emailType": "html",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        -64
+      ],
+      "id": "9637c3e0-89a3-41ed-b4f7-e5e6f078484e",
+      "name": "Create a draft",
+      "webhookId": "9e6662c0-41f1-4d51-b3be-739a4ea141f6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "kZdv51LpVokhzHTq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        160
+      ],
+      "id": "f78d4136-0698-4f52-8a01-4f4fa4656140",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dMur7PNsWaVcrWfi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "transcript_extractor": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "transcript_extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "transcript_extractor",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify_Actor": {
+      "ai_tool": [
+        [
+          {
+            "node": "transcript_extractor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify_Dataset_integration": {
+      "ai_tool": [
+        [
+          {
+            "node": "transcript_extractor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "transcript_extractor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "research_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "research_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "research_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Travily": {
+      "ai_tool": [
+        [
+          {
+            "node": "research_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "writer_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "writer_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory3": {
+      "ai_memory": [
+        [
+          {
+            "node": "writer_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "qa_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "qa_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory4": {
+      "ai_memory": [
+        [
+          {
+            "node": "qa_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "805b8c3c-60a0-47e0-9e9f-7e67f71c3f08",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e4fec88f73f7feec5c27630e8e3e09e718fd8ca8c4e0831a9639836346cd7992"
+  },
+  "id": "IVOefgkiJ03qNK8O",
+  "tags": []
+}
